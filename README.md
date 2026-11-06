@@ -24,7 +24,7 @@
 
 ## 使用
 
-将 `pdf-translate/` 放入 Agent 可发现的 skills 目录，然后请求 Agent 翻译本地 PDF，并明确指定「中英文左右对照」。Agent 按 [SKILL.md](pdf-translate/SKILL.md) 完成批次翻译与校验。需要 Python 3.11 或 3.12、可读写的本地文件和运行 shell/Python 的能力；首次 setup 需要下载依赖和模型资源。
+将 `pdf-translate/` 放入 Agent 可发现的 skills 目录，然后请求 Agent 翻译本地 PDF，默认生成左右并排的双语对照。Agent 按 [SKILL.md](pdf-translate/SKILL.md) 完成批次翻译与校验。需要 Python 3.11 或 3.12、可读写的本地文件和运行 shell/Python 的能力；首次 setup 需要下载依赖和模型资源。
 
 手动初始化示例（在仓库根目录执行）：
 
@@ -34,7 +34,7 @@ python3 pdf-translate/scripts/run.py setup --json
 python3 pdf-translate/scripts/run.py prepare --source /path/to/paper.pdf --job-dir jobs/example --source-lang en --target-lang zh --output-mode bilingual
 ```
 
-`prepare` 后由当前聊天模型按 `next` / `submit` 批次翻译，再执行 `render` 和 `validate`；完整协议及恢复方式见 [SKILL.md](pdf-translate/SKILL.md) 和 [任务格式](pdf-translate/references/job-format.md)。默认输出为纯译文，只有请求双语时才使用并排版。
+`prepare` 后由当前聊天模型按 `next` / `submit` 批次翻译，再执行 `render` 和 `validate`；完整协议及恢复方式见 [SKILL.md](pdf-translate/SKILL.md) 和 [任务格式](pdf-translate/references/job-format.md)。默认输出为左右并排的双语版；如需纯译文，请明确要求纯译文，或在 `prepare` 时指定 `--output-mode translated`。
 
 ## 测试
 
@@ -42,6 +42,7 @@ python3 pdf-translate/scripts/run.py prepare --source /path/to/paper.pdf --job-d
 
 ```sh
 python tests/check-side-by-side.py
+python tests/check-default-mode.py
 ```
 
 测试使用自制 PDF 检查左右顺序、页数、页面尺寸和预览。仓库不包含用户论文、译文、缓存或模型文件。

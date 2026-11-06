@@ -5,7 +5,7 @@ description: Translate a local text-based PDF through bounded JSON batches while
 
 # PDF translation
 
-The active chat model is the translator. Bundled scripts only prepare, persist, render, and validate local PDF work; never call a model, provider API, or credentialed service. Default output is translated-only. Bilingual output places the original on the left and the translation on the right of each page.
+The active chat model is the translator. Bundled scripts only prepare, persist, render, and validate local PDF work; never call a model, provider API, or credentialed service. Default output is bilingual; use `--output-mode translated` when translated-only output is explicitly requested. Bilingual output places the original on the left and the translation on the right of each page.
 
 ## Compatibility boundary
 

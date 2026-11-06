@@ -8,4 +8,4 @@ The active chat model translates only the exact, writable units returned by `nex
 - Keep repeated source text as separate occurrences; never merge or infer translations across IDs.
 - Do not translate figure-internal text, perform OCR, invent missing content, or call an external model or service.
 - Emit exactly one ordered, nonempty translation for every requested ID, with no extra IDs, commentary, or Markdown fences.
-- Return only `{"translations":[{"id":"...","text":"..."}]}`. Default output intent is translated-only; bilingual output requires an explicit request.
+- Return only `{"translations":[{"id":"...","text":"..."}]}`. Default output intent is side-by-side bilingual; use translated-only output when explicitly requested.

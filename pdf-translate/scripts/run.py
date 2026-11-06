@@ -146,7 +146,7 @@ def build_parser() -> argparse.ArgumentParser:
     _ = prepare.add_argument(
         "--output-mode",
         choices=("translated", "bilingual"),
-        default="translated",
+        default="bilingual",
     )
     _ = prepare.add_argument("--glossary", type=Path)
     _ = prepare.add_argument("--style", default="academic")
