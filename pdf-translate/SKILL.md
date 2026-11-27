@@ -7,6 +7,8 @@ description: Translate a local text-based PDF through bounded JSON batches while
 
 The active chat model is the translator. Bundled scripts only prepare, persist, render, and validate local PDF work; never call a model, provider API, or credentialed service. Default output is bilingual; use `--output-mode translated` when translated-only output is explicitly requested. Bilingual output places the original on the left and the translation on the right of each page.
 
+New jobs automatically treat Helvetica Neue Italic headings as translatable text. The job records the layout profile so render uses the same rule as prepare. Existing jobs resume with their original extraction rules. To apply the heading correction to an existing document, prepare the source in a new job directory.
+
 ## Compatibility boundary
 
 Before starting, confirm that the host has local PDF access, UTF-8 file read/write access, Python process execution, shell access, and permission to run first-time dependency setup. If any capability is absent, stop and report: `Unsupported host: pdf-translate requires local files, UTF-8 read/write, Python, shell access, and first-run setup.` Do not attempt a fallback.

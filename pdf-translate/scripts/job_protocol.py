@@ -9,6 +9,7 @@ from pathlib import Path
 
 from job_files import (
     PLACEHOLDER,
+    PROSE_ITALICS_LAYOUT,
     SCHEMA_VERSION,
     JobError,
     JsonValue,
@@ -203,8 +204,10 @@ def _load_job(job_dir: Path) -> Job:
         "batch_ids",
         "batch_hashes",
     }
-    if set(manifest) != required:
+    if set(manifest) - {"layout_profile"} != required:
         raise JobError("manifest_invalid", "Manifest fields do not match the schema.")
+    if "layout_profile" in manifest and manifest["layout_profile"] != PROSE_ITALICS_LAYOUT:
+        raise JobError("manifest_invalid", "Unsupported PDF layout profile.")
     _schema(manifest, "manifest_invalid")
     if sha256_file(root / _string(manifest["source"], "manifest_invalid")) != _string(
         manifest["source_hash"], "manifest_invalid"

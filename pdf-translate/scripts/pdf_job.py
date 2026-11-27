@@ -29,6 +29,7 @@ from job_files import (
     create_job,
     split_batches,
 )
+from pdf_backend import PROSE_HEADING_FORMULA_FONTS, has_prose_heading_font
 from runtime_assets import backend_version, prepare_assets
 from typing_compat import override
 
@@ -76,7 +77,7 @@ def parse_pages(value: str | None) -> tuple[int, ...] | None:
     return tuple(pages)
 
 
-def capture_pdf(request: PrepareRequest) -> tuple[CapturedOccurrence, ...]:
+def capture_pdf(request: PrepareRequest) -> tuple[tuple[CapturedOccurrence, ...], bool]:
     _ = backend_version()
     deny_network()
     with redirect_stdout(sys.stderr):
@@ -87,13 +88,14 @@ def capture_pdf(request: PrepareRequest) -> tuple[CapturedOccurrence, ...]:
     try:
         with Document(str(request.source)) as document:
             page_count = document.page_count
+            pages = request.pages or tuple(range(1, page_count + 1))
+            if not pages or pages[-1] > page_count:
+                raise JobError(
+                    "bad_page_range", f"Selected pages exceed the {page_count}-page source."
+                )
+            translate_italic_headings = has_prose_heading_font(document, pages)
     except RuntimeError as exc:
         raise JobError("invalid_pdf", "Source is not a parseable PDF.") from exc
-    pages = request.pages or tuple(range(1, page_count + 1))
-    if not pages or pages[-1] > page_count:
-        raise JobError(
-            "bad_page_range", f"Selected pages exceed the {page_count}-page source."
-        )
     model = OnnxModel.load_available()
     original = converter.GoogleTranslator
     captured: list[CapturedOccurrence] = []
@@ -142,10 +144,12 @@ def capture_pdf(request: PrepareRequest) -> tuple[CapturedOccurrence, ...]:
                     thread=1,
                     model=model,
                     ignore_cache=True,
+                    vfont=PROSE_HEADING_FORMULA_FONTS if translate_italic_headings else "",
+                    skip_subset_fonts=translate_italic_headings,
                 )
         finally:
             converter.GoogleTranslator = original
-    return tuple(captured)
+    return tuple(captured), translate_italic_headings
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -223,7 +227,10 @@ def main() -> int:
         args = build_parser().parse_args(namespace=CliArgs())
         if args.command == "prepare":
             request = request_from_args(args)
-            job_dir = create_job(request, capture_pdf(request))
+            captured, translate_italic_headings = capture_pdf(request)
+            job_dir = create_job(
+                request, captured, translate_italic_headings=translate_italic_headings
+            )
             emit({"ok": True, "state": "PREPARED", "job_dir": str(job_dir)})
             return 0
         if args.command == "setup-assets":

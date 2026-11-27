@@ -156,7 +156,9 @@ def render_preview_pairs(
                         source=source_png,
                         output=output_png,
                         dimensions_match=(
-                            source_pixmap.width == output_pixmap.width
+                            # A clipped half can start on a fractional pixel.
+                            abs(source_pixmap.width - output_pixmap.width)
+                            <= (1 if bilingual else 0)
                             and source_pixmap.height == output_pixmap.height
                         ),
                         source_nonblank=_pixmap_nonblank(source_pixmap),

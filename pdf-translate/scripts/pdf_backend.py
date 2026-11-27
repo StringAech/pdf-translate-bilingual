@@ -12,6 +12,23 @@ from pdf_lexical import repair_dash_arrays
 from pymupdf import Document
 
 
+# Keep pdf2zh 1.9.11's formula-font rules except for this prose heading face.
+PROSE_HEADING_FONT = "HelveticaNeue-Italic"
+PROSE_HEADING_FORMULA_FONTS = (
+    rf"(?!{PROSE_HEADING_FONT}$)"
+    r"(?:CM[^R]|MS.M|XY|MT|BL|RM|EU|LA|RS|LINE|LCIRCLE|TeX-|rsfs|txsy|wasy|"
+    r"stmary|.*Mono|.*Code|.*Ital|.*Sym|.*Math)"
+)
+
+
+def has_prose_heading_font(document: Document, pages: tuple[int, ...]) -> bool:
+    return any(
+        font[3].rsplit("+", 1)[-1] == PROSE_HEADING_FONT
+        for page in pages
+        for font in document.get_page_fonts(page - 1)
+    )
+
+
 class Replay(Protocol):
     def translate(self, source: str) -> str: ...
 
@@ -34,6 +51,9 @@ class RenderInput(Protocol):
 
     @property
     def include_bilingual(self) -> bool: ...
+
+    @property
+    def translate_italic_headings(self) -> bool: ...
 
 
 @runtime_checkable
@@ -104,6 +124,13 @@ def render_pdf(
         from pdf2zh.doclayout import OnnxModel
 
         model = OnnxModel.load_available()
+    skip_subset_fonts = request.translate_italic_headings
+    if not skip_subset_fonts:
+        # Old jobs keep their original text units, but may hit the same
+        # backend font-subsetting failure when rendering those units.
+        with Document(str(request.source)) as document:
+            pages = request.pages or tuple(range(1, document.page_count + 1))
+            skip_subset_fonts = has_prose_heading_font(document, pages)
     original = converter.GoogleTranslator
 
     @final
@@ -142,6 +169,10 @@ def render_pdf(
                 thread=1,
                 model=model,
                 ignore_cache=True,
+                vfont=(
+                    PROSE_HEADING_FORMULA_FONTS if request.translate_italic_headings else ""
+                ),
+                skip_subset_fonts=skip_subset_fonts,
             )
     finally:
         converter.GoogleTranslator = original

@@ -41,6 +41,7 @@ class RenderRequest:
     source_lang: str
     target_lang: str
     include_bilingual: bool
+    translate_italic_headings: bool = False
 
 
 @final
@@ -198,6 +199,7 @@ def render_job(job_dir: Path, renderer: Renderer = render_pdf) -> dict[str, Json
             source_lang=string_value(job.manifest["source_lang"], "manifest_invalid"),
             target_lang=string_value(job.manifest["target_lang"], "manifest_invalid"),
             include_bilingual=mode == "bilingual",
+            translate_italic_headings="layout_profile" in job.manifest,
         )
         rendered = renderer(request, replay)
         replay.finish()

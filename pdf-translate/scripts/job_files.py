@@ -27,6 +27,7 @@ load_json: Final[JsonLoader] = json.loads
 __all__ = ("JsonValue", "load_json")
 
 SCHEMA_VERSION: Final = 1
+PROSE_ITALICS_LAYOUT: Final = "prose-italics-v1"
 PLACEHOLDER: Final = re.compile(r"<[^<>\n]+>")
 
 
@@ -166,6 +167,8 @@ def canonical_hash(payload: Mapping[str, JsonValue]) -> str:
 def create_job(
     request: PrepareRequest,
     captured: Sequence[CapturedOccurrence],
+    *,
+    translate_italic_headings: bool = False,
 ) -> Path:
     if request.job_dir.exists():
         raise JobError("job_exists", f"Job directory already exists: {request.job_dir}")
@@ -246,6 +249,11 @@ def create_job(
                 "output_mode": request.output_mode,
                 "batch_ids": json_array(batch_ids),
                 "batch_hashes": batch_hashes,
+                **(
+                    {"layout_profile": PROSE_ITALICS_LAYOUT}
+                    if translate_italic_headings
+                    else {}
+                ),
             },
         )
         os.replace(stage, request.job_dir)

@@ -27,7 +27,7 @@ A batch is accepted only when `translations/<batch-id>.json` exists and passes s
 
 ## Payload contracts
 
-- `manifest.json`: `{schema_version, state, source, source_hash, source_lang, target_lang, page_range, output_mode, batch_ids, batch_hashes}`. `batch_hashes` is the immutable batch-ID-to-hash ownership map.
+- `manifest.json`: `{schema_version, state, source, source_hash, source_lang, target_lang, page_range, output_mode, batch_ids, batch_hashes}`. `batch_hashes` is the immutable batch-ID-to-hash ownership map. When a selected page uses the Helvetica Neue Italic font, prepare also records `"layout_profile": "prose-italics-v1"` and render reuses it. A manifest without this field uses the original backend layout rules.
 - `units.json`: `{schema_version, units:[{id, occurrence_index, page, source, source_hash, placeholders}]}`. IDs identify occurrences; repeated source strings remain separate rows.
 - `context.json`: `{schema_version, document_context, previous_context, next_context}`. Context is read-only.
 - `batches/<batch-id>.json`: `{schema_version, batch_id, batch_hash, policy, glossary, style, document_context, previous_context, next_context, units}`. `units` is the only writable translation set.
