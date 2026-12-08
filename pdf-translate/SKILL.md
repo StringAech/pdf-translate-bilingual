@@ -9,6 +9,8 @@ The active chat model is the translator. Bundled scripts only prepare, persist, 
 
 New jobs automatically treat Helvetica Neue Italic headings as translatable text. The job records the layout profile so render uses the same rule as prepare. Existing jobs resume with their original extraction rules. To apply the heading correction to an existing document, prepare the source in a new job directory.
 
+When the user also requests Zotero archiving, follow [literature-translate-organize](../literature-translate-organize/SKILL.md) if installed. Complete PDF validation before attaching a translation.
+
 ## Compatibility boundary
 
 Before starting, confirm that the host has local PDF access, UTF-8 file read/write access, Python process execution, shell access, and permission to run first-time dependency setup. If any capability is absent, stop and report: `Unsupported host: pdf-translate requires local files, UTF-8 read/write, Python, shell access, and first-run setup.` Do not attempt a fallback.
